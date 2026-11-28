@@ -2,24 +2,45 @@
 
 This file provides guidance to AI assistants (Claude and others) working with this repository.
 
-## Repository Status
+## Project Overview
 
-This repository is currently **empty** — it has been initialized but contains no source code, configuration, or documentation yet. This CLAUDE.md serves as a foundation to be updated as the project evolves.
+**ブリッジ・ブリッツ (Bridge Blitz)**: a portrait, mobile-first browser game in the style of
+"shooter runner" ad games. The player drags left/right; the squad fires automatically.
+Shooting `+N` gates raises their value, walking through them adds or multiplies soldiers,
+shooting crates drops support weapons (gatling turret, helicopter, extra soldiers, power-up),
+and each stage ends with a boss. Coins buy persistent upgrades (squad size, damage, fire rate).
 
-## Getting Started
+## Tech Stack
 
-When the project is bootstrapped, update this file with:
+- One self-contained file: `src/index.html` (HTML + CSS + vanilla JS, Canvas 2D). No build step, no dependencies.
+- Fonts come from Google Fonts (Dela Gothic One, M PLUS Rounded 1c) with system fallbacks.
+- Progress is saved in `localStorage` under the key `bridge-blitz-v1`.
 
-1. **Project overview** — what the project does and its purpose
-2. **Tech stack** — languages, frameworks, and major libraries
-3. **Directory structure** — explanation of top-level directories and key files
-4. **Development setup** — how to install dependencies and run the project locally
-5. **Build and dev commands** — the exact commands to build, start, test, and lint
-6. **Testing approach** — test framework, how to run tests, and coverage expectations
-7. **Code conventions** — naming, formatting, and structural patterns to follow
-8. **Architecture overview** — key design decisions and patterns used
+## Running
 
----
+Open `src/index.html` in a browser (double-click or `file://`). For a phone-sized view use
+the browser's device emulation. There are no tests or linters yet. Check changes by playing,
+or headlessly with Playwright (Chromium is preinstalled in cloud sessions).
+
+## Code Map (`src/index.html` script)
+
+- **Camera & projection**: `pj(x, y, z)` projects world units (x across the bridge, y up, z forward)
+  into a 720-wide logical canvas. `solveCamera()` adapts the pitch to the screen height so the
+  squad sits at 77% height and about 48 units of road are always visible.
+- **Stage layout**: `buildStage(s)` returns a list of track events (`pair`, `column`, `crate`, `horde`,
+  `brute`, `boss`) that `spawnAhead()` instantiates as the track scrolls.
+- **Balance knobs**: `sc` (per-stage HP scale), `HORDE_BASE`, `gateStep()`, boss HP in `buildStage`
+  plus `count * 8` at spawn, fire rate in `fireSquad()`, `UPG` costs. Hordes and boss HP grow with
+  the current squad size on purpose, so big squads still get a fight.
+- **Rendering**: sprites pre-rendered once (`buildSprites`), with scene objects depth-sorted far to near.
+- **Menus/HUD**: DOM overlays (`#scrTitle`, `#scrResult`, `#hud`). Their sizes use container query
+  units (`cqw`/`cqh`) relative to `#game`.
+
+## Conventions
+
+- Keep the game a single dependency-free file unless it clearly outgrows that.
+- UI text is Japanese. Code identifiers and comments are English.
+- Respect `prefers-reduced-motion` (screen shake and UI pulses are disabled under it).
 
 ## General Conventions for AI Assistants
 
